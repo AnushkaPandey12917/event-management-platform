@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>EVNTR | Hub & Design Console</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700;900&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Inter:wght@400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ffffff",
+                        "secondary": "#c8c6c5",
+                        "background": "#131313",
+                        "surface": "#111111",
+                        "surface-accent": "#1c1c1c",
+                        "outline": "#ffffff"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Persistent Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Scanning Line */
+        .scanning-line {
+            display: none !important;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #ffffff;
+            z-index: 50;
+            pointer-events: none;
+            animation: scan var(--scan-duration, 4s) linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Watermark */
+        .watermark {
+            position: fixed;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 900;
+            font-size: 16vw;
+            color: rgba(255, 255, 255, 0.02);
+            white-space: nowrap;
+            transform: rotate(-30deg) translate(-10%, 20%);
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
+
+        .bento-border {
+            border: 1px solid #ffffff;
+        }
+
+        .instant-invert {
+            transition: none !important;
+        }
+
+        .instant-invert:hover {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+
+        .instant-invert:hover * {
+            color: #000000 !important;
+        }
+
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #000000;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #ffffff;
+        }
+
+        /* Active Navigation Line */
+        .nav-active {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+
+        .nav-active * {
+            color: #000000 !important;
+        }
+
+        /* Simulator scale wrapper */
+        .preview-container {
+            background-color: #0d0d0d;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+    </style>
+</head>
+
+<body class="flex flex-col md:flex-row h-screen relative z-10 w-full overflow-hidden">
+    <!-- Global Signatures -->
+    <div class="grid-overlay"></div>
+    <div class="scanning-line" id="global-scanline"></div>
+    <div class="watermark">EVNTR HUB</div>
+
+    <!-- LEFT PANELS: NAVIGATION & DESIGN SPECS (Sidebar) -->
+    <aside class="w-full md:w-[360px] h-full flex flex-col bg-black border-r border-primary z-20 shrink-0 select-none">
+        <!-- Logo Header -->
+        <div class="h-[80px] px-6 border-b border-primary flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary text-2xl">terminal</span>
+                <span class="font-display font-black text-2xl tracking-tighter">EVNTR // HUB</span>
+            </div>
+            <span class="font-mono text-[10px] text-secondary border border-primary px-2 py-0.5">V1.0</span>
+        </div>
+
+        <!-- Navigation Section -->
+        <div class="flex-grow overflow-y-auto custom-scrollbar p-6 space-y-8">
+            <div class="space-y-3">
+                <h2 class="font-mono text-xs text-secondary tracking-widest uppercase opacity-60">Platform Flows</h2>
+                <nav class="flex flex-col gap-2 font-mono" id="nav-links">
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer nav-active"
+                        onclick="loadPage('./evntr_home/code.html', this)">
+                        <span>01_LANDING_HOME</span>
+                        <span class="material-symbols-outlined text-sm">home</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./discover_events/code.html', this)">
+                        <span>02_BROWSE_EVENTS</span>
+                        <span class="material-symbols-outlined text-sm">search</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./event_details/code.html', this)">
+                        <span>03_EVENT_DETAILS</span>
+                        <span class="material-symbols-outlined text-sm">feed</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./checkout/code.html', this)">
+                        <span>04_CHECKOUT_FLOW</span>
+                        <span class="material-symbols-outlined text-sm">shopping_cart</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./your_ticket/code.html', this)">
+                        <span>05_TICKET_STUB</span>
+                        <span class="material-symbols-outlined text-sm">qr_code</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./dashboard_overview/code.html', this)">
+                        <span>06_ORGANIZER_DASH</span>
+                        <span class="material-symbols-outlined text-sm">dashboard</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./create_new_event/code.html', this)">
+                        <span>07_CREATE_EVENT</span>
+                        <span class="material-symbols-outlined text-sm">add_box</span>
+                    </button>
+                    <button
+                        class="w-full text-left p-3 border border-primary bg-surface flex items-center justify-between instant-invert text-sm cursor-pointer"
+                        onclick="loadPage('./my_profile_tickets/code.html', this)">
+                        <span>08_USER_PROFILE</span>
+                        <span class="material-symbols-outlined text-sm">account_circle</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Active Session & JWT Console -->
+            <div class="space-y-3">
+                <h2 class="font-mono text-xs text-secondary tracking-widest uppercase opacity-60">Authorization
+                    (JWT/OAuth)</h2>
+                <div class="border border-primary bg-surface p-4 space-y-3 font-mono text-xs">
+                    <div class="space-y-1">
+                        <label class="text-[10px] text-secondary opacity-60">ACTIVE PERSONA / ROLE</label>
+                        <select id="role-selector"
+                            class="w-full bg-black border border-primary text-primary text-xs p-2 focus:ring-0 focus:outline-none cursor-pointer"
+                            onchange="updateUserRole(this.value)">
+                            <option value="guest">Guest (Unauthorized)</option>
+                            <option value="attendee">Attendee (Jane Doe)</option>
+                            <option value="organizer">Organizer (Admin)</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between items-center text-[10px]">
+                            <span class="text-secondary opacity-60">JSON WEB TOKEN (JWT)</span>
+                            <span class="text-neutral-500" id="jwt-status-badge">EXPIRED / NONE</span>
+                        </div>
+                        <div id="jwt-visualizer-box"
+                            class="p-2 bg-black border border-neutral-800 text-[10px] text-red-400 break-all select-all max-h-[80px] overflow-y-auto custom-scrollbar leading-tight">
+                            null
+                        </div>
+                        <button
+                            class="w-full text-center py-1 border border-neutral-700 bg-neutral-900 text-[10px] hover:bg-primary hover:text-black cursor-pointer uppercase font-mono"
+                            onclick="toggleJwtInspectModal()">
+                            Inspect Decoded Token
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Integration Logs (FCM & SendGrid) -->
+            <div class="space-y-3">
+                <h2 class="font-mono text-xs text-secondary tracking-widest uppercase opacity-60">Firebase & SendGrid
+                    Simulator</h2>
+                <div class="border border-primary bg-surface p-4 space-y-3 font-mono text-xs">
+                    <div class="flex justify-between items-center text-[11px]">
+                        <span>SendGrid Outbox:</span>
+                        <button onclick="openEmailLogsModal()"
+                            class="px-2 py-0.5 border border-primary hover:bg-primary hover:text-black cursor-pointer text-[10px] font-bold">
+                            VIEW INBOX (<span id="email-count-badge">0</span>)
+                        </button>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[10px] text-secondary opacity-60">FIREBASE FCM PUSH LOGS</span>
+                        <div id="fcm-logs-console"
+                            class="p-2 bg-black border border-neutral-800 text-[9px] text-green-400 font-mono h-[100px] overflow-y-auto custom-scrollbar space-y-1.5 leading-normal">
+                            <div class="text-neutral-500">[SYSTEM] Listening for notifications...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Viewport Configuration -->
+            <div class="space-y-3">
+                <h2 class="font-mono text-xs text-secondary tracking-widest uppercase opacity-60">Viewport Emulator</h2>
+                <div class="grid grid-cols-3 gap-2 font-mono">
+                    <button
+                        class="p-2 border border-primary bg-surface instant-invert text-xs cursor-pointer text-center text-primary"
+                        onclick="setViewport('desktop', this)">
+                        DESKTOP
+                    </button>
+                    <button
+                        class="p-2 border border-primary bg-surface instant-invert text-xs cursor-pointer text-center text-secondary"
+                        onclick="setViewport('tablet', this)">
+                        TABLET
+                    </button>
+                    <button
+                        class="p-2 border border-primary bg-surface instant-invert text-xs cursor-pointer text-center text-secondary"
+                        onclick="setViewport('mobile', this)">
+                        MOBILE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Simulation Controls -->
+            <div class="space-y-3">
+                <h2 class="font-mono text-xs text-secondary tracking-widest uppercase opacity-60">Scanline Speed</h2>
+                <div class="grid grid-cols-4 gap-1 font-mono text-[10px]">
+                    <button
+                        class="p-1.5 border border-primary bg-surface instant-invert cursor-pointer text-center text-secondary"
+                        onclick="setScanSpeed('1s', this)">FAST</button>
+                    <button
+                        class="p-1.5 border border-primary bg-surface instant-invert cursor-pointer text-center text-primary border-l-2"
+                        onclick="setScanSpeed('4s', this)">NORMAL</button>
+                    <button
+                        class="p-1.5 border border-primary bg-surface instant-invert cursor-pointer text-center text-secondary"
+                        onclick="setScanSpeed('8s', this)">SLOW</button>
+                    <button
+                        class="p-1.5 border border-primary bg-surface instant-invert cursor-pointer text-center text-secondary"
+                        onclick="setScanSpeed('off', this)">OFF</button>
+                </div>
+            </div>
+
+            <!-- Brand Design Info -->
+            <div class="space-y-3 font-mono text-[11px]">
+                <h2 class="text-xs text-secondary tracking-widest uppercase opacity-60">Design Spec Tokens</h2>
+                <div class="border border-primary bg-surface p-4 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">BACKGROUND:</span>
+                        <span class="text-primary font-bold">#000000</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">SURFACE:</span>
+                        <span class="text-primary font-bold">#111111</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">ACCENT / TEXT:</span>
+                        <span class="text-primary font-bold">#FFFFFF</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">DISPLAY FONT:</span>
+                        <span class="text-primary">Space Grotesk</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">TECHNICAL FONT:</span>
+                        <span class="text-primary">JetBrains Mono</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">BORDER STYLE:</span>
+                        <span class="text-primary">1px solid</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="opacity-60">BORDER RADIUS:</span>
+                        <span class="text-primary">0px (Strict)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Launch Status Footer -->
+        <div
+            class="h-[80px] p-6 border-t border-primary bg-surface flex justify-between items-center font-mono text-xs">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-ping"></span>
+                <span>SYSTEM ACTIVE</span>
+            </div>
+            <button
+                class="border border-primary px-3 py-1 bg-black text-primary instant-invert text-xs uppercase cursor-pointer"
+                onclick="openFullPage()">
+                Full Tab
+            </button>
+        </div>
+    </aside>
+
+    <!-- RIGHT PANEL: INTERACTIVE SIMULATOR FRAME -->
+    <main class="flex-grow h-full flex flex-col z-10 select-none">
+        <!-- Live Path Header Bar -->
+        <div class="h-[80px] bg-black border-b border-primary px-8 flex items-center justify-between shrink-0">
+            <div class="font-mono text-sm flex items-center gap-2">
+                <span class="text-secondary uppercase">Active view:</span>
+                <span class="text-primary font-bold" id="view-path-label">./evntr_home/code.html</span>
+            </div>
+            <div class="font-mono text-xs text-secondary" id="resolution-indicator">
+                1920 X 1080 (Desktop Scale)
+            </div>
+        </div>
+
+        <!-- Live IFrame Preview Container -->
+        <div class="flex-grow p-8 flex items-center justify-center preview-container overflow-hidden">
+            <div class="h-full w-full flex items-center justify-center transition-all duration-300 ease-in-out"
+                id="viewport-wrapper">
+                <iframe id="preview-iframe" src="./evntr_home/code.html"
+                    class="h-full w-full border border-primary bg-black shadow-2xl transition-all duration-300"
+                    onload="onIframeLoad()">
+                </iframe>
+            </div>
+        </div>
+    </main>
+
+    <!-- Real-time FCM Toast Alerts Container -->
+    <div id="notification-toast-container"
+        class="fixed top-6 right-6 z-[99999] flex flex-col gap-3 max-w-[380px] w-full pointer-events-none"></div>
+
+    <!-- JWT Inspection Modal -->
+    <div id="jwt-inspect-modal" class="fixed inset-0 bg-black/90 z-[100000] hidden items-center justify-center p-6">
+        <div class="border-2 border-primary bg-surface max-w-[600px] w-full p-6 text-white flex flex-col max-h-[90vh]"
+            style="box-shadow: 10px 10px 0px #ffffff;">
+            <div class="flex justify-between items-center border-b border-primary pb-3 mb-4">
+                <h3 class="font-display font-black text-xl tracking-tight">JWT DECODER TERMINAL</h3>
+                <button onclick="toggleJwtInspectModal()" class="text-xl font-mono cursor-pointer">&times;</button>
+            </div>
+            <div class="flex-grow overflow-y-auto custom-scrollbar space-y-4 font-mono text-xs">
+                <div>
+                    <div class="text-[10px] text-secondary opacity-60 mb-1">HEADER: ALGORITHM & TOKEN TYPE</div>
+                    <pre id="jwt-header-json"
+                        class="p-3 bg-black border border-neutral-800 text-yellow-500 overflow-x-auto"></pre>
+                </div>
+                <div>
+                    <div class="text-[10px] text-secondary opacity-60 mb-1">PAYLOAD: SYSTEM ROLES & ACCESS GRANTS</div>
+                    <pre id="jwt-payload-json"
+                        class="p-3 bg-black border border-neutral-800 text-blue-400 overflow-x-auto"></pre>
+                </div>
+                <div>
+                    <div class="text-[10px] text-secondary opacity-60 mb-1">VERIFY SIGNATURE</div>
+                    <pre id="jwt-signature-val"
+                        class="p-3 bg-black border border-neutral-800 text-green-500 break-all"></pre>
+                </div>
+            </div>
+            <div class="border-t border-primary pt-3 mt-4 text-[10px] text-secondary text-center">
+                HMACSHA256(base64(Header) + "." + base64(Payload), secret)
+            </div>
+        </div>
+    </div>
+
+    <!-- SendGrid Inbox & Email logs Modal -->
+    <div id="email-logs-modal" class="fixed inset-0 bg-black/90 z-[100000] hidden items-center justify-center p-6">
+        <div class="border-2 border-primary bg-surface max-w-[800px] w-full p-6 text-white flex flex-col h-[80vh]"
+            style="box-shadow: 10px 10px 0px #ffffff;">
+            <div class="flex justify-between items-center border-b border-primary pb-3 mb-4 shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-xl">mail</span>
+                    <h3 class="font-display font-black text-xl tracking-tight">SENDGRID INBOX SIMULATOR</h3>
+                </div>
+                <button onclick="closeEmailLogsModal()" class="text-xl font-mono cursor-pointer">&times;</button>
+            </div>
+            <div class="flex-grow flex gap-4 overflow-hidden min-h-0">
+                <!-- Email List Sidebar -->
+                <div class="w-1/3 border-r border-neutral-800 overflow-y-auto custom-scrollbar flex flex-col select-none shrink-0"
+                    id="email-list-sidebar">
+                    <div class="p-4 text-center text-neutral-500 font-mono text-xs">No emails received yet.</div>
+                </div>
+                <!-- Email Viewer Content -->
+                <div class="flex-grow bg-black border border-neutral-800 overflow-y-auto custom-scrollbar flex flex-col"
+                    id="email-viewer-content">
+                    <div class="m-auto text-center text-neutral-500 font-mono text-xs p-6">
+                        <span class="material-symbols-outlined text-4xl block mb-2 opacity-50">drafts</span>
+                        Select an email to view SMTP delivery receipt & template rendering.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUrl = './evntr_home/code.html';
+        const iframe = document.getElementById('preview-iframe');
+        const wrapper = document.getElementById('viewport-wrapper');
+        const pathLabel = document.getElementById('view-path-label');
+        const resLabel = document.getElementById('resolution-indicator');
+        const globalScanline = document.getElementById('global-scanline');
+        let emailLogs = [];
+
+        // Sync and handle messages from subpages inside iframe
+        window.addEventListener('message', (event) => {
+            if (!event.data) return;
+            const { type, payload } = event.data;
+
+            if (type === 'ROLE_CHANGED') {
+                const selectEl = document.getElementById('role-selector');
+                if (selectEl) selectEl.value = payload.role;
+                syncSidebarAuthDisplay(payload.role, payload.token);
+            } else if (type === 'SEND_NOTIFICATION') {
+                showFcmToast(payload.message, payload.level);
+            } else if (type === 'SEND_EMAIL') {
+                addEmailLog(payload);
+            }
+        });
+
+        // Initialize state on boot
+        document.addEventListener('DOMContentLoaded', () => {
+            const role = localStorage.getItem('evntr_user_role') || 'guest';
+            const token = localStorage.getItem('evntr_user_token') || '';
+            const selectEl = document.getElementById('role-selector');
+            if (selectEl) selectEl.value = role;
+            syncSidebarAuthDisplay(role, token);
+
+            // Background sync loop to ensure index wrapper is updated
+            setInterval(() => {
+                const currentLocalRole = localStorage.getItem('evntr_user_role') || 'guest';
+                const currentLocalToken = localStorage.getItem('evntr_user_token') || '';
+                const roleSelect = document.getElementById('role-selector');
+                if (roleSelect && roleSelect.value !== currentLocalRole) {
+                    roleSelect.value = currentLocalRole;
+                    syncSidebarAuthDisplay(currentLocalRole, currentLocalToken);
+                }
+            }, 1000);
+        });
+
+        // Switch user role and broadcast
+        function updateUserRole(role) {
+            let name = 'Jane Doe';
+            let email = 'jane@example.com';
+            if (role === 'organizer') {
+                name = 'Alex Mercer';
+                email = 'alex.mercer@evntr.io';
+            } else if (role === 'guest') {
+                name = 'Anonymous';
+                email = 'guest@evntr.io';
+            }
+
+            let token = '';
+            if (role !== 'guest') {
+                const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+                const payload = btoa(JSON.stringify({
+                    iss: "evntr-auth-service",
+                    sub: email,
+                    name: name,
+                    role: role,
+                    iat: Math.floor(Date.now() / 1000),
+                    exp: Math.floor(Date.now() / 1000) + 3600
+                }));
+                const signature = btoa("mock_stripe_firebase_sendgrid_oauth_secret_key");
+                token = `${header}.${payload}.${signature}`;
+            }
+
+            localStorage.setItem('evntr_user_role', role);
+            localStorage.setItem('evntr_user_name', name);
+            localStorage.setItem('evntr_user_email', email);
+            localStorage.setItem('evntr_user_token', token);
+
+            syncSidebarAuthDisplay(role, token);
+            showFcmToast(`Role changed to: ${role.toUpperCase()}`, 'INFO');
+
+            // Sync with subpage
+            try {
+                iframe.contentWindow.postMessage({
+                    type: 'SYNC_ROLE',
+                    role, name, email, token
+                }, '*');
+            } catch (e) { }
+
+            // Reload active view to force auth checks
+            iframe.src = iframe.src;
+        }
+
+        // Global focus helper
+        window.focusAuthPanel = function () {
+            const selectEl = document.getElementById('role-selector');
+            if (selectEl) {
+                selectEl.focus();
+                selectEl.classList.add('border-white', 'ring-2', 'ring-white');
+                setTimeout(() => { selectEl.classList.remove('border-white', 'ring-2', 'ring-white'); }, 2000);
+            }
+        };
+
+        function syncSidebarAuthDisplay(role, token) {
+            const jwtBox = document.getElementById('jwt-visualizer-box');
+            const statusBadge = document.getElementById('jwt-status-badge');
+
+            if (jwtBox && statusBadge) {
+                if (token) {
+                    jwtBox.innerText = token;
+                    statusBadge.innerText = 'VALID (1H)';
+                    statusBadge.className = 'text-green-500 font-bold';
+                } else {
+                    jwtBox.innerText = 'null (unauthenticated)';
+                    statusBadge.innerText = 'EXPIRED / NONE';
+                    statusBadge.className = 'text-neutral-500';
+                }
+            }
+        }
+
+        function showFcmToast(message, level = 'INFO') {
+            const logBox = document.getElementById('fcm-logs-console');
+            if (logBox) {
+                const time = new Date().toLocaleTimeString();
+                const logItem = document.createElement('div');
+                logItem.className = 'py-0.5 border-b border-neutral-900';
+                logItem.innerHTML = `<span class="text-neutral-500">[${time}]</span> <span class="${level === 'ERROR' ? 'text-red-400' : 'text-green-400'}">[FCM]</span> ${message}`;
+                logBox.appendChild(logItem);
+                logBox.scrollTop = logBox.scrollHeight;
+
+                if (logBox.children.length > 50) logBox.children[0].remove();
+            }
+
+            const container = document.getElementById('notification-toast-container');
+            if (container) {
+                const toast = document.createElement('div');
+                toast.className = 'bg-black border border-primary p-4 shadow-2xl flex flex-col pointer-events-auto transition-all duration-300 transform translate-x-full border-l-4';
+                if (level === 'ERROR') {
+                    toast.style.borderLeftColor = '#ffb4ab';
+                } else {
+                    toast.style.borderLeftColor = '#ffffff';
+                }
+
+                toast.innerHTML = `
+                    <div class="flex justify-between items-start mb-1 font-mono text-[10px]">
+                        <span class="text-neutral-400 uppercase tracking-widest flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full animate-ping ${level === 'ERROR' ? 'bg-red-500' : 'bg-green-500'}"></span>
+                            Firebase Cloud Messaging
+                        </span>
+                        <button onclick="this.parentElement.parentElement.remove()" class="text-neutral-500 hover:text-white cursor-pointer">&times;</button>
+                    </div>
+                    <div class="font-display font-bold text-xs tracking-tight text-white leading-snug">
+                        ${message}
+                    </div>
+                `;
+                container.appendChild(toast);
+
+                setTimeout(() => { toast.classList.remove('translate-x-full'); }, 50);
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-x-full');
+                    setTimeout(() => { toast.remove(); }, 300);
+                }, 4000);
+            }
+        }
+
+        function addEmailLog(email) {
+            emailLogs.unshift(email);
+
+            const badge = document.getElementById('email-count-badge');
+            if (badge) badge.innerText = emailLogs.length;
+
+            showFcmToast(`SendGrid sent email: "${email.subject}"`, 'INFO');
+            renderEmailList();
+        }
+
+        function renderEmailList() {
+            const listContainer = document.getElementById('email-list-sidebar');
+            if (!listContainer) return;
+
+            if (emailLogs.length === 0) {
+                listContainer.innerHTML = '<div class="p-4 text-center text-neutral-500 font-mono text-xs">No emails received yet.</div>';
+                return;
+            }
+
+            listContainer.innerHTML = emailLogs.map((email, idx) => `
+                <div onclick="selectEmail(${idx})" class="p-4 border-b border-neutral-800 hover:bg-neutral-900 cursor-pointer text-left font-mono text-xs space-y-1 transition-colors select-none">
+                    <div class="flex justify-between text-[9px] text-neutral-500">
+                        <span>TO: ${email.to}</span>
+                        <span>${email.timestamp}</span>
+                    </div>
+                    <div class="font-bold text-primary truncate">${email.subject}</div>
+                    <div class="text-[10px] text-neutral-400 truncate">${email.body}</div>
+                </div>
+            `).join('');
+        }
+
+        function selectEmail(idx) {
+            const viewer = document.getElementById('email-viewer-content');
+            if (!viewer || !emailLogs[idx]) return;
+
+            const email = emailLogs[idx];
+
+            viewer.innerHTML = `
+                <div class="p-6 border-b border-neutral-800 font-mono text-xs space-y-2 shrink-0">
+                    <div class="flex"><span class="text-neutral-500 w-20">FROM:</span><span class="text-green-500">no-reply@sendgrid.evntr.io</span></div>
+                    <div class="flex"><span class="text-neutral-500 w-20">TO:</span><span class="text-primary">${email.to}</span></div>
+                    <div class="flex"><span class="text-neutral-500 w-20">SUBJECT:</span><span class="text-white font-bold">${email.subject}</span></div>
+                    <div class="flex"><span class="text-neutral-500 w-20">SMTP:</span><span class="text-neutral-400">${email.timestamp} (SendGrid API v3)</span></div>
+                </div>
+                <div class="flex-grow p-6 bg-neutral-950 overflow-y-auto custom-scrollbar flex">
+                    <div class="border border-neutral-800 bg-black p-6 m-auto max-w-[500px] w-full shadow-lg font-body text-xs text-white">
+                        ${email.html || `<p class="text-white font-body text-sm leading-relaxed">${email.body}</p>`}
+                    </div>
+                </div>
+            `;
+        }
+
+        function openEmailLogsModal() {
+            const modal = document.getElementById('email-logs-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                renderEmailList();
+            }
+        }
+
+        function closeEmailLogsModal() {
+            const modal = document.getElementById('email-logs-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function toggleJwtInspectModal() {
+            const modal = document.getElementById('jwt-inspect-modal');
+            if (!modal) return;
+
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const token = localStorage.getItem('evntr_user_token');
+                if (token) {
+                    try {
+                        const parts = token.split('.');
+                        const header = JSON.parse(atob(parts[0]));
+                        const payload = JSON.parse(atob(parts[1]));
+                        const sig = parts[2];
+
+                        document.getElementById('jwt-header-json').innerText = JSON.stringify(header, null, 4);
+                        document.getElementById('jwt-payload-json').innerText = JSON.stringify(payload, null, 4);
+                        document.getElementById('jwt-signature-val').innerText = sig;
+                    } catch (e) {
+                        document.getElementById('jwt-header-json').innerText = 'ERROR PARSING TOKEN';
+                        document.getElementById('jwt-payload-json').innerText = e.message;
+                        document.getElementById('jwt-signature-val').innerText = '';
+                    }
+                } else {
+                    document.getElementById('jwt-header-json').innerText = '{}';
+                    document.getElementById('jwt-payload-json').innerText = '{"error": "No token active. Select a role first!"}';
+                    document.getElementById('jwt-signature-val').innerText = 'null';
+                }
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // Handles loading sub-pages through click on sidebar links
+        function loadPage(url, button) {
+            currentUrl = url;
+            iframe.src = url;
+            pathLabel.innerText = url;
+
+            // Toggle navigation button classes
+            document.querySelectorAll('#nav-links button').forEach(btn => {
+                btn.classList.remove('nav-active');
+            });
+            button.classList.add('nav-active');
+        }
+
+        // Listens to relative links navigation triggered inside the iframe
+        function onIframeLoad() {
+            try {
+                const iframeWindow = iframe.contentWindow;
+                const iframeUrl = iframeWindow.location.pathname;
+
+                // Extract filename and directory relative to base path
+                const parts = iframeWindow.location.pathname.split('/');
+                const pageDir = parts[parts.length - 2];
+                const pageFile = parts[parts.length - 1];
+
+                if (pageDir && pageFile && pageFile.endsWith('.html')) {
+                    const relativeUrl = `./${pageDir}/${pageFile}`;
+                    currentUrl = relativeUrl;
+                    pathLabel.innerText = relativeUrl;
+
+                    // Sync side nav button highlights
+                    document.querySelectorAll('#nav-links button').forEach(btn => {
+                        btn.classList.remove('nav-active');
+                        if (btn.getAttribute('onclick').includes(relativeUrl)) {
+                            btn.classList.add('nav-active');
+                        }
+                    });
+                }
+            } catch (e) {
+                console.warn("Iframe path inspection skipped due to CORS, continuing normal operations.");
+            }
+        }
+
+        // Viewport scale settings
+        function setViewport(size, button) {
+            wrapper.style.width = '';
+            wrapper.style.height = '';
+
+            button.parentElement.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-secondary');
+            });
+            button.classList.remove('text-secondary');
+            button.classList.add('text-primary');
+
+            if (size === 'desktop') {
+                wrapper.style.width = '100%';
+                wrapper.style.height = '100%';
+                resLabel.innerText = '1920 X 1080 (Desktop Scale)';
+            } else if (size === 'tablet') {
+                wrapper.style.width = '768px';
+                wrapper.style.height = '90%';
+                resLabel.innerText = '768 X 1024 (Tablet Mode)';
+            } else if (size === 'mobile') {
+                wrapper.style.width = '375px';
+                wrapper.style.height = '85%';
+                resLabel.innerText = '375 X 812 (Mobile Viewport)';
+            }
+        }
+
+        // Adjust global scanline speed and sync inner page if possible
+        function setScanSpeed(speed, button) {
+            button.parentElement.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('text-primary', 'border-l-2');
+                btn.classList.add('text-secondary');
+            });
+            button.classList.remove('text-secondary');
+            button.classList.add('text-primary', 'border-l-2');
+
+            if (speed === 'off') {
+                globalScanline.style.display = 'none';
+                try {
+                    const innerScanner = iframe.contentWindow.document.querySelector('.scanning-line');
+                    if (innerScanner) innerScanner.style.display = 'none';
+                } catch (e) { }
+            } else {
+                globalScanline.style.display = 'block';
+                document.documentElement.style.setProperty('--scan-duration', speed);
+                try {
+                    const innerScanner = iframe.contentWindow.document.querySelector('.scanning-line');
+                    if (innerScanner) {
+                        innerScanner.style.display = 'block';
+                        innerScanner.style.animationDuration = speed;
+                    }
+                } catch (e) { }
+            }
+        }
+
+        // Open active view in full window page
+        function openFullPage() {
+            window.open(currentUrl, '_blank');
+        }
+    </script>
+</body>
+
+</html>

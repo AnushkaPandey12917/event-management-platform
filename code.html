@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EVNTR | CHECKOUT</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="../auth.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;900&amp;family=JetBrains+Mono:wght@400;500&amp;family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-container": "#e5e2e1",
+                    "primary-container": "#e2e2e2",
+                    "on-secondary-container": "#bab8b7",
+                    "on-tertiary-fixed": "#1c1b1b",
+                    "inverse-surface": "#e2e2e2",
+                    "surface-container-high": "#2a2a2a",
+                    "secondary-fixed-dim": "#c8c6c5",
+                    "inverse-on-surface": "#303030",
+                    "primary": "#ffffff",
+                    "on-surface": "#e2e2e2",
+                    "surface-tint": "#c6c6c7",
+                    "on-primary-fixed-variant": "#454747",
+                    "primary-fixed-dim": "#c6c6c7",
+                    "on-surface-variant": "#c4c7c8",
+                    "surface-container-lowest": "#0e0e0e",
+                    "surface": "#131313",
+                    "primary-fixed": "#e2e2e2",
+                    "on-secondary-fixed-variant": "#474646",
+                    "on-secondary-fixed": "#1c1b1b",
+                    "surface-container": "#1f1f1f",
+                    "on-secondary": "#313030",
+                    "outline": "#8e9192",
+                    "on-error-container": "#ffdad6",
+                    "error-container": "#93000a",
+                    "error": "#ffb4ab",
+                    "tertiary-fixed-dim": "#c8c6c5",
+                    "surface-dim": "#131313",
+                    "surface-bright": "#393939",
+                    "tertiary-fixed": "#e5e2e1",
+                    "inverse-primary": "#5d5f5f",
+                    "on-error": "#690005",
+                    "secondary": "#c8c6c5",
+                    "tertiary": "#ffffff",
+                    "secondary-fixed": "#e5e2e1",
+                    "surface-variant": "#353535",
+                    "on-tertiary-fixed-variant": "#474746",
+                    "background": "#131313",
+                    "on-tertiary": "#313030",
+                    "surface-container-low": "#1b1b1b",
+                    "outline-variant": "#444748",
+                    "secondary-container": "#4a4949",
+                    "surface-container-highest": "#353535",
+                    "on-background": "#e2e2e2",
+                    "on-tertiary-container": "#656464",
+                    "on-primary-fixed": "#1a1c1c",
+                    "on-primary-container": "#636565",
+                    "on-primary": "#2f3131"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "grid-interval": "60px",
+                    "gutter": "1px",
+                    "container-padding": "24px"
+            },
+            "fontFamily": {
+                    "display-xl": ["Space Grotesk"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"],
+                    "mono-data": ["JetBrains Mono"],
+                    "body-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "mono-label": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                    "display-xl": ["80px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "900"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.1", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                    "headline-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                    "mono-data": ["14px", {"lineHeight": "1.4", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "body-sm": ["14px", {"lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400"}],
+                    "mono-label": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.1em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #131313;
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+            cursor: crosshair;
+        }
+
+        /* Global Grid Overlay */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Scanning Line Effect */
+        .scanning-line {
+            display: none !important;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #ffffff;
+            box-shadow: 0 0 15px #ffffff;
+            z-index: 100;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-100px); opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { transform: translateY(110vh); opacity: 0; }
+        }
+
+        /* Watermark */
+        .watermark {
+            position: fixed;
+            font-size: 15vw;
+            font-weight: 900;
+            color: rgba(255,255,255,0.04);
+            transform: rotate(-30deg);
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 1;
+            top: 20%;
+            left: -10%;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Custom Inversion Utility */
+        .instant-invert:active {
+            filter: invert(1);
+        }
+
+        /* Ticket Stub Border */
+        .ticket-perforation {
+            border-style: dashed;
+            border-width: 1px;
+            border-color: #ffffff;
+        }
+
+        /* Step Visibility Control */
+        .step-content { display: none; }
+        .step-content.active { display: block; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background">
+<div class="grid-overlay"></div>
+<div class="scanning-line"></div>
+<div class="watermark">ADMIT ONE</div>
+<!-- TopAppBar (JSON Mapping) -->
+<header class="fixed top-0 w-full z-50 bg-background dark:bg-background border-b border-primary dark:border-primary flex justify-between items-center h-[60px] px-container-padding w-full">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary dark:text-primary cursor-pointer hover:bg-primary hover:text-background p-1" onclick="window.location.href='../index.html'">grid_view</span>
+<h1 class="font-display-xl text-headline-lg-mobile tracking-tighter text-primary dark:text-primary cursor-pointer" onclick="window.location.href='../evntr_home/code.html'">EVNTR</h1>
+</div>
+<nav class="hidden md:flex gap-8">
+<a class="font-mono-label text-mono-label text-primary dark:text-primary underline decoration-2 underline-offset-8" href="../checkout/code.html">CHECKOUT</a>
+<a class="font-mono-label text-mono-label text-secondary dark:text-secondary hover:bg-primary hover:text-background transition-none px-2 py-1" href="../discover_events/code.html">EVENTS</a>
+<a class="font-mono-label text-mono-label text-secondary dark:text-secondary hover:bg-primary hover:text-background transition-none px-2 py-1" href="../my_profile_tickets/code.html">PROFILE</a>
+</nav>
+<button class="font-mono-label text-mono-label border border-primary px-4 py-1 hover:bg-primary hover:text-background transition-none" onclick="window.location.href='../my_profile_tickets/code.html'">CONNECT WALLET</button>
+</header>
+<main class="relative z-20 pt-[100px] pb-24 px-container-padding max-w-7xl mx-auto">
+<!-- Multi-step Flow Indicator -->
+<div class="flex items-center justify-between border border-primary bg-surface-container-lowest mb-12 p-1">
+<div class="flex-1 py-4 text-center font-mono-label text-mono-label border-r border-primary bg-primary text-background transition-none" id="tab-details">
+                01 DETAILS
+            </div>
+<div class="flex-1 py-4 text-center font-mono-label text-mono-label border-r border-primary text-secondary transition-none" id="tab-payment">
+                02 PAYMENT
+            </div>
+<div class="flex-1 py-4 text-center font-mono-label text-mono-label text-secondary transition-none" id="tab-confirm">
+                03 CONFIRM
+            </div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-0 border border-primary">
+<!-- LEFT PANEL: CONTENT -->
+<div class="md:col-span-8 p-8 border-r border-primary min-h-[500px]">
+<!-- STEP 1: ATTENDEE DETAILS -->
+<div class="step-content active" id="step-details">
+<h2 class="font-display-xl text-headline-lg-mobile mb-8 text-primary">ATTENDEE_DETAILS</h2>
+<form class="space-y-6" id="details-form" onsubmit="return false;">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="font-mono-label text-mono-label block text-secondary">FIRST_NAME</label>
+<input id="details-firstname" class="w-full bg-transparent border border-primary rounded-none p-4 font-mono-data text-primary placeholder:text-surface-variant focus:ring-0 focus:border-primary" placeholder="REQUIRED" type="text" required/>
+</div>
+<div class="space-y-2">
+<label class="font-mono-label text-mono-label block text-secondary">LAST_NAME</label>
+<input id="details-lastname" class="w-full bg-transparent border border-primary rounded-none p-4 font-mono-data text-primary placeholder:text-surface-variant focus:ring-0 focus:border-primary" placeholder="REQUIRED" type="text" required/>
+</div>
+</div>
+<div class="space-y-2">
+<label class="font-mono-label text-mono-label block text-secondary">EMAIL_ADDRESS</label>
+<input id="details-email" class="w-full bg-transparent border border-primary rounded-none p-4 font-mono-data text-primary placeholder:text-surface-variant focus:ring-0 focus:border-primary" placeholder="USER@DOMAIN.COM" type="email" required/>
+</div>
+<div class="space-y-2">
+<label class="font-mono-label text-mono-label block text-secondary">SPECIAL_REQUIREMENTS</label>
+<textarea id="details-reqs" class="w-full bg-transparent border border-primary rounded-none p-4 font-mono-data text-primary placeholder:text-surface-variant focus:ring-0 focus:border-primary" placeholder="NONE" rows="3"></textarea>
+</div>
+<button class="w-full md:w-auto bg-primary text-background px-12 py-4 font-mono-label text-headline-lg-mobile hover:bg-background hover:text-primary border border-primary transition-none flex items-center justify-center gap-2 cursor-pointer" onclick="validateStep1()" type="button">
+                            CONTINUE <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</form>
+</div>
+<!-- STEP 2: PAYMENT (Interactive Stripe vs PayPal Tabs) -->
+<div class="step-content" id="step-payment">
+<h2 class="font-display-xl text-headline-lg-mobile mb-8 text-primary">PAYMENT_PROCESSING</h2>
+<div class="space-y-6">
+    <!-- Payment Selector -->
+    <div class="grid grid-cols-2 border border-primary font-mono text-xs select-none">
+        <button id="tab-stripe-btn" class="p-4 text-center cursor-pointer bg-primary text-background font-bold" onclick="selectPaymentMethod('stripe')" type="button">
+            [1] SECURE STRIPE
+        </button>
+        <button id="tab-paypal-btn" class="p-4 text-center cursor-pointer bg-surface text-secondary hover:text-primary" onclick="selectPaymentMethod('paypal')" type="button">
+            [2] PAYPAL SANDBOX
+        </button>
+    </div>
+
+    <!-- Stripe Card Inputs -->
+    <div id="stripe-panel" class="space-y-4 font-mono-data border border-primary p-6 bg-surface-container-low">
+        <div class="space-y-2">
+            <label class="font-mono-label text-[10px] text-secondary">CARDHOLDER_NAME</label>
+            <input id="stripe-name" type="text" class="w-full bg-black border border-neutral-700 p-3 text-sm text-primary placeholder:text-neutral-700 focus:ring-0 focus:border-primary" placeholder="JANE DOE">
+        </div>
+        <div class="space-y-2">
+            <label class="font-mono-label text-[10px] text-secondary">CARD_NUMBER</label>
+            <div class="relative">
+                <input id="stripe-card-num" type="text" maxlength="19" class="w-full bg-black border border-neutral-700 p-3 text-sm text-primary placeholder:text-neutral-700 focus:ring-0 focus:border-primary" placeholder="4242 4242 4242 4242" oninput="formatCardNumber(this)">
+                <span class="material-symbols-outlined absolute right-3 top-3 text-neutral-500">credit_card</span>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+                <label class="font-mono-label text-[10px] text-secondary">EXPIRATION_DATE</label>
+                <input id="stripe-expiry" type="text" maxlength="5" class="w-full bg-black border border-neutral-700 p-3 text-sm text-primary placeholder:text-neutral-700 focus:ring-0 focus:border-primary" placeholder="MM/YY" oninput="formatExpiry(this)">
+            </div>
+            <div class="space-y-2">
+                <label class="font-mono-label text-[10px] text-secondary">CVC_SECURITY_CODE</label>
+                <input id="stripe-cvc" type="password" maxlength="3" class="w-full bg-black border border-neutral-700 p-3 text-sm text-primary placeholder:text-neutral-700 focus:ring-0 focus:border-primary" placeholder="***">
+            </div>
+        </div>
+        <div class="text-[10px] text-neutral-500 flex items-center gap-1.5 opacity-80 select-none">
+            <span class="material-symbols-outlined text-xs">encrypted</span> Secure TLS 1.3 / AES-256 Card Handshake
+        </div>
+    </div>
+
+    <!-- PayPal Checkout Panel -->
+    <div id="paypal-panel" class="hidden space-y-4 font-mono-data border border-primary p-6 bg-surface-container-low text-center py-10">
+        <span class="material-symbols-outlined text-yellow-500 text-6xl block mb-2">account_balance_wallet</span>
+        <h4 class="font-mono text-sm font-bold text-white mb-2">PAYPAL ONE-CLICK CHECKOUT</h4>
+        <p class="font-body text-xs text-neutral-400 max-w-sm mx-auto mb-6">
+            Authorize payment with PayPal secure sandbox. A popup authorization window will confirm details.
+        </p>
+        <button id="paypal-sim-btn" class="w-full max-w-xs mx-auto bg-[#FFC439] hover:bg-[#F2B51F] text-black font-bold py-3 px-6 flex items-center justify-center gap-2 cursor-pointer font-mono text-xs" onclick="triggerPayPalSim()" type="button">
+            <span class="material-symbols-outlined">payments</span> PAY WITH PAYPAL
+        </button>
+        <div id="paypal-status" class="text-[10px] text-neutral-400 font-mono italic">
+            Status: Awaiting user action
+        </div>
+    </div>
+
+    <button class="w-full bg-primary text-background py-6 font-display font-black text-headline-lg-mobile hover:bg-background hover:text-primary border border-primary transition-none cursor-pointer" onclick="validateAndProcessPayment()" type="button">
+        AUTHORIZE ₹499.00
+    </button>
+</div>
+</div>
+<!-- STEP 3: CONFIRMATION -->
+<div class="step-content" id="step-confirm">
+<div class="text-center py-12">
+<span class="material-symbols-outlined text-8xl text-primary mb-6">check_circle</span>
+<h2 class="font-display-xl text-headline-lg text-primary mb-4 leading-none">✓ BOOKING CONFIRMED</h2>
+<div class="inline-block border border-dashed border-primary px-6 py-2 mb-12">
+<span class="font-mono-label text-secondary mr-2">ORDER_ID:</span>
+<span id="confirm-order-id" class="font-mono-data text-primary">EVNTR-7729-BK-00X</span>
+</div>
+<div class="grid grid-cols-1 gap-6 max-w-md mx-auto">
+<button id="confirm-view-ticket-btn" class="w-full bg-primary text-background py-4 font-mono-label text-headline-lg-mobile hover:bg-background hover:text-primary border border-primary transition-none flex items-center justify-center gap-3 cursor-pointer">
+<span class="material-symbols-outlined">confirmation_number</span>
+                                VIEW YOUR TICKETS
+                            </button>
+<button class="w-full bg-transparent text-primary py-4 font-mono-label text-headline-lg-mobile hover:bg-primary hover:text-background border border-primary transition-none cursor-pointer" onclick="alert('PDF receipt downloaded to device (Simulated)')">
+                                DOWNLOAD RECEIPT (PDF)
+                            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT PANEL: ORDER SUMMARY -->
+<div class="md:col-span-4 bg-surface-container-low p-8 flex flex-col justify-between">
+<div>
+<h3 class="font-mono-label text-mono-label mb-8 border-b border-primary pb-2 text-primary">ORDER_SUMMARY</h3>
+<div class="ticket-perforation p-6 mb-8 bg-background relative overflow-hidden">
+<div class="absolute -top-4 -left-4 w-8 h-8 bg-surface-container-low rounded-full"></div>
+<div class="absolute -top-4 -right-4 w-8 h-8 bg-surface-container-low rounded-full"></div>
+<div class="absolute -bottom-4 -left-4 w-8 h-8 bg-surface-container-low rounded-full"></div>
+<div class="absolute -bottom-4 -right-4 w-8 h-8 bg-surface-container-low rounded-full"></div>
+<div class="font-mono-label text-secondary mb-2">EVENT</div>
+<div class="font-headline-lg-mobile text-primary mb-4 leading-none">CYBER_SONIC 2024</div>
+<div class="flex justify-between items-end">
+<div>
+<div class="font-mono-label text-secondary mb-1">DATE</div>
+<div class="font-mono-data text-primary">NOV 24 - 2024</div>
+</div>
+<div class="text-right">
+<div class="font-mono-label text-secondary mb-1">PASS_TYPE</div>
+<div class="font-mono-data text-primary">ALL ACCESS</div>
+</div>
+</div>
+</div>
+<div class="space-y-4 font-mono-data">
+<div class="flex justify-between">
+<span class="text-secondary">TIER_1_PASS x 1</span>
+<span class="text-primary">₹450.00</span>
+</div>
+<div class="flex justify-between">
+<span class="text-secondary">PROCESSING_FEE</span>
+<span class="text-primary">₹49.00</span>
+</div>
+<div class="flex justify-between">
+<span class="text-secondary">TAX (VAT 0%)</span>
+<span class="text-primary">₹0.00</span>
+</div>
+</div>
+</div>
+<div class="mt-12 border-t border-primary pt-6">
+<div class="flex justify-between items-baseline">
+<span class="font-mono-label text-secondary">TOTAL_COST</span>
+<span class="font-display-xl text-headline-lg text-primary">₹499.00</span>
+</div>
+<div class="mt-4 flex items-center gap-2 text-secondary font-mono-label opacity-60">
+<span class="material-symbols-outlined text-sm">lock</span>
+                        SECURE_CHECKOUT_PROTOCOL
+                    </div>
+</div>
+</div>
+</div>
+<!-- Extra Detail: Grid Background Inlay -->
+<div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-0 border border-primary">
+<div class="p-4 border-r border-primary bg-surface-container-low group hover:bg-primary transition-none cursor-pointer">
+<div class="font-mono-label text-secondary group-hover:text-background">SUPPORT</div>
+<div class="font-mono-data group-hover:text-background">24/7 LIVE</div>
+</div>
+<div class="p-4 border-r border-primary bg-surface-container-low group hover:bg-primary transition-none cursor-pointer">
+<div class="font-mono-label text-secondary group-hover:text-background">REFUND_POLICY</div>
+<div class="font-mono-data group-hover:text-background">FLEXI-PASS</div>
+</div>
+<div class="p-4 border-r border-primary bg-surface-container-low group hover:bg-primary transition-none cursor-pointer">
+<div class="font-mono-label text-secondary group-hover:text-background">AUTH_CODE</div>
+<div class="font-mono-data group-hover:text-background">AES-256</div>
+</div>
+<div class="p-4 bg-surface-container-low group hover:bg-primary transition-none cursor-pointer">
+<div class="font-mono-label text-secondary group-hover:text-background">NETWORK</div>
+<div class="font-mono-data group-hover:text-background">MAINNET</div>
+</div>
+</div>
+</main>
+
+<!-- TRANSACTION LOG OVERLAY -->
+<div id="transaction-overlay" class="fixed inset-0 bg-black/95 z-[99999] hidden flex items-center justify-center p-6 font-mono">
+    <div class="border-2 border-primary bg-neutral-950 max-w-lg w-full p-6 text-white flex flex-col space-y-6" style="box-shadow: 10px 10px 0px #ffffff;">
+        <div class="flex items-center justify-between border-b border-primary pb-3 select-none">
+            <span class="text-xs font-bold tracking-widest text-primary flex items-center gap-2">
+                <span class="w-2.5 h-2.5 bg-red-500 rounded-full animate-ping"></span>
+                TRANSACTION SECURE GATEWAY
+            </span>
+            <span class="text-[10px] text-neutral-500">AES-256</span>
+        </div>
+        <div class="h-[220px] overflow-y-auto bg-black p-4 text-[10px] font-mono text-green-400 space-y-1.5 custom-scrollbar border border-neutral-900" id="txn-terminal-log">
+            <div>[GATEWAY] INITIALIZING PCI-DSS SECURE LAYER...</div>
+        </div>
+        <div class="h-1.5 bg-neutral-900 w-full relative overflow-hidden select-none">
+            <div class="absolute inset-y-0 left-0 bg-primary w-2/3 h-full animate-[shimmer_1.5s_infinite_linear]" style="animation: shimmer 1.5s infinite linear;"></div>
+        </div>
+        <div class="text-[10px] text-center text-neutral-500 italic select-none">
+            DO NOT REFRESH OR CLOSE THIS WINDOW
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes shimmer {
+    0% { transform: translateX(-150%); }
+    100% { transform: translateX(150%); }
+}
+</style>
+<!-- Footer (JSON Mapping) -->
+<footer class="w-full bg-background dark:bg-background border-t border-primary dark:border-primary flex flex-col md:flex-row justify-between items-center px-container-padding py-8 gap-4 w-full relative z-20">
+<div class="font-display-xl text-headline-lg-mobile text-primary">EVNTR</div>
+<div class="font-mono-data text-mono-data text-primary">©2024 EVNTR PLATFORM. ALL RIGHTS RESERVED.</div>
+<div class="flex gap-4">
+<a class="font-mono-label text-mono-label text-secondary hover:text-primary transition-none" href="#">PRIVACY</a>
+<a class="font-mono-label text-mono-label text-secondary hover:text-primary transition-none" href="#">TERMS</a>
+<a class="font-mono-label text-mono-label text-secondary hover:text-primary transition-none" href="#">CONTACT</a>
+<a class="font-mono-label text-mono-label text-secondary hover:text-primary transition-none" href="#">STATUS</a>
+</div>
+</footer>
+    <script>
+        let paymentMethod = 'stripe';
+        let paypalAuthorized = false;
+        let activeTicketId = '';
+
+        // Auto fill details if user is logged in
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = EVNTR_AUTH.getUser();
+            if (user.role !== 'guest' && user.name !== 'Anonymous') {
+                const nameParts = user.name.split(' ');
+                document.getElementById('details-firstname').value = nameParts[0] || '';
+                document.getElementById('details-lastname').value = nameParts.slice(1).join(' ') || '';
+                document.getElementById('details-email').value = user.email || '';
+            }
+        });
+
+        function validateStep1() {
+            const fname = document.getElementById('details-firstname').value.trim();
+            const lname = document.getElementById('details-lastname').value.trim();
+            const email = document.getElementById('details-email').value.trim();
+
+            if (!fname || !lname) {
+                alert('Please enter your First and Last Name.');
+                return;
+            }
+            if (!email || !email.includes('@')) {
+                alert('Please enter a valid Email Address.');
+                return;
+            }
+            
+            // Advance role if guest
+            const currentRole = EVNTR_AUTH.getRole();
+            if (currentRole === 'guest') {
+                EVNTR_AUTH.setSession('attendee', `${fname} ${lname}`, email);
+            }
+            
+            goToStep(2);
+        }
+
+        function selectPaymentMethod(method) {
+            paymentMethod = method;
+            
+            const stripeBtn = document.getElementById('tab-stripe-btn');
+            const paypalBtn = document.getElementById('tab-paypal-btn');
+            const stripePanel = document.getElementById('stripe-panel');
+            const paypalPanel = document.getElementById('paypal-panel');
+            
+            if (method === 'stripe') {
+                stripeBtn.className = 'p-4 text-center cursor-pointer bg-primary text-background font-bold';
+                paypalBtn.className = 'p-4 text-center cursor-pointer bg-surface text-secondary hover:text-primary';
+                stripePanel.classList.remove('hidden');
+                paypalPanel.classList.add('hidden');
+            } else {
+                paypalBtn.className = 'p-4 text-center cursor-pointer bg-primary text-background font-bold';
+                stripeBtn.className = 'p-4 text-center cursor-pointer bg-surface text-secondary hover:text-primary';
+                paypalPanel.classList.remove('hidden');
+                stripePanel.classList.add('hidden');
+            }
+        }
+
+        function formatCardNumber(input) {
+            let v = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let matches = v.match(/\d{4,16}/g);
+            let match = matches && matches[0] || '';
+            let parts = [];
+
+            for (let i=0, len=match.length; i<len; i+=4) {
+                parts.push(match.substring(i, i+4));
+            }
+
+            if (parts.length > 0) {
+                input.value = parts.join(' ');
+            } else {
+                input.value = v;
+            }
+        }
+
+        function formatExpiry(input) {
+            let v = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            if (v.length >= 2) {
+                input.value = v.substring(0, 2) + '/' + v.substring(2, 4);
+            } else {
+                input.value = v;
+            }
+        }
+
+        function triggerPayPalSim() {
+            document.getElementById('paypal-status').innerText = 'Status: Launching secure popup...';
+            
+            // Simulating PayPal Auth Flow Modal
+            const w = 450;
+            const h = 550;
+            const left = (screen.width/2)-(w/2);
+            const top = (screen.height/2)-(h/2);
+            
+            // Open a simulated popup tab
+            const pop = window.open("", "PayPal_Sandbox", `width=${w},height=${h},top=${top},left=${left}`);
+            pop.document.write(`
+                <html>
+                <head>
+                    <title>PayPal Sandbox Checkout</title>
+                    <script src="https://cdn.tailwindcss.com"><\/script>
+                    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter&display=swap" rel="stylesheet">
+                </head>
+                <body class="bg-[#111] text-white font-sans p-8 flex flex-col justify-between h-screen">
+                    <div>
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-xl font-bold text-yellow-500">PayPal Sandbox</span>
+                            <span class="text-xs bg-neutral-800 px-2 py-0.5 text-neutral-400">TEST ENVIRONMENT</span>
+                        </div>
+                        <p class="text-xs text-neutral-400 mb-6">Log in to your PayPal account to approve this transaction of ₹499.00 INR.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-[10px] text-neutral-400 mb-1">EMAIL ADDRESS</label>
+                                <input type="email" value="jane.sandbox@personal.paypal.com" class="w-full bg-black border border-neutral-700 p-2.5 text-xs focus:outline-none focus:border-yellow-500" readonly>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-neutral-400 mb-1">PASSWORD</label>
+                                <input type="password" value="********" class="w-full bg-black border border-neutral-700 p-2.5 text-xs focus:outline-none focus:border-yellow-500" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <button onclick="window.opener.approvePayPalPayment(); window.close();" class="w-full bg-[#0070ba] hover:bg-[#005ea6] text-white text-xs font-bold py-3">
+                            AGREE AND PAY
+                        </button>
+                        <button onclick="window.close();" class="w-full bg-transparent hover:bg-neutral-900 border border-neutral-700 text-xs font-bold py-3">
+                            CANCEL
+                        </button>
+                    </div>
+                </body>
+                </html>
+            `);
+        }
+
+        // Global callback for PayPal popup approval
+        window.approvePayPalPayment = function() {
+            paypalAuthorized = true;
+            document.getElementById('paypal-status').innerHTML = 'Status: <span class="text-green-500 font-bold">Authorized ✓</span>';
+            EVNTR_AUTH.sendNotification('PayPal secure session authorized.', 'SUCCESS');
+        };
+
+        function validateAndProcessPayment() {
+            const fname = document.getElementById('details-firstname').value.trim();
+            const lname = document.getElementById('details-lastname').value.trim();
+            const email = document.getElementById('details-email').value.trim();
+            
+            if (paymentMethod === 'stripe') {
+                const name = document.getElementById('stripe-name').value.trim();
+                const card = document.getElementById('stripe-card-num').value.trim();
+                const expiry = document.getElementById('stripe-expiry').value.trim();
+                const cvc = document.getElementById('stripe-cvc').value.trim();
+                
+                if (!name || card.length < 16 || expiry.length < 5 || cvc.length < 3) {
+                    alert('Please enter valid credit card details.');
+                    return;
+                }
+            } else {
+                if (!paypalAuthorized) {
+                    alert('Please click PAY WITH PAYPAL and authorize the transaction.');
+                    return;
+                }
+            }
+
+            // Setup transaction loading logs console
+            const overlay = document.getElementById('transaction-overlay');
+            const terminal = document.getElementById('txn-terminal-log');
+            overlay.classList.remove('hidden');
+            
+            const logLines = [
+                `[GATEWAY] Initializing secure payment connection...`,
+                `[GATEWAY] Protocol: TLS 1.3 / AES-256-GCM`,
+                `[${paymentMethod.toUpperCase()}] Creating token mapping payload...`,
+                `[${paymentMethod.toUpperCase()}] Requesting purchase authorization of ₹499.00...`,
+                `[GATEWAY] Routing payment to EVNTR merchants LLC...`,
+                `[${paymentMethod.toUpperCase()}] Response code: 200 OK`,
+                `[GATEWAY] Handshake approved. Authorization: AUTH-9281-ST`,
+                `[JWT_SERVICE] Generating digital ticket ticket validation signature...`,
+                `[DATABASE] Writing registration record under user: ${email}...`,
+                `[FIREBASE_FCM] Broadcasting push notification payload...`,
+                `[SENDGRID] Initializing email queue delivery sequence...`,
+                `[GATEWAY] Transaction success. Closing secure tunnel.`
+            ];
+
+            let lineIdx = 0;
+            const logInterval = setInterval(() => {
+                if (lineIdx < logLines.length) {
+                    const div = document.createElement('div');
+                    div.innerText = logLines[lineIdx];
+                    terminal.appendChild(div);
+                    terminal.scrollTop = terminal.scrollHeight;
+                    lineIdx++;
+                } else {
+                    clearInterval(logInterval);
+                    overlay.classList.add('hidden');
+                    completeBooking(fname, lname, email);
+                }
+            }, 400);
+        }
+
+        function completeBooking(fname, lname, email) {
+            // Write to Local Storage
+            const id = 'EVNTR-' + Math.floor(Math.random() * 9000 + 1000) + '-BK';
+            activeTicketId = id;
+            
+            const ticket = {
+                ticketId: id,
+                eventName: 'CYBER_SONIC 2024',
+                eventDate: 'NOV 24 - 2024',
+                eventTime: '20:00 UTC',
+                eventLocation: 'METROPOLIS ARENA (SEC-B)',
+                attendeeName: `${fname} ${lname}`,
+                attendeeEmail: email,
+                passType: 'ALL ACCESS',
+                price: '₹499.00',
+                jwtToken: EVNTR_AUTH.getUser().token
+            };
+
+            // Save last ticket bought
+            localStorage.setItem('evntr_last_ticket', JSON.stringify(ticket));
+            
+            // Add to ticket registry list
+            let list = [];
+            try {
+                list = JSON.parse(localStorage.getItem('evntr_tickets') || '[]');
+            } catch(e){}
+            list.unshift(ticket);
+            localStorage.setItem('evntr_tickets', JSON.stringify(list));
+
+            // FCM Push Notification
+            EVNTR_AUTH.sendNotification(`Ticket booked for CYBER_SONIC 2024! Order ID: ${id}`, 'SUCCESS');
+
+            // SendGrid Email Dispatch
+            const htmlEmail = `
+                <div style="font-family: 'Space Grotesk', sans-serif; background-color:#000; color:#fff; border: 1px solid #fff; padding: 24px; max-width:480px;">
+                    <div style="font-size:24px; font-weight:900; border-bottom: 1px solid #fff; padding-bottom:12px; margin-bottom:16px;">EVNTR // TICKET</div>
+                    <p style="font-family:'Inter',sans-serif; font-size:12px; color:#c8c6c5;">Hi ${fname}, your booking is confirmed. Show the QR code below at the entry gate.</p>
+                    <div style="border: 1px dashed #fff; padding:16px; margin: 16px 0;">
+                        <div style="font-size:16px; font-weight:bold; margin-bottom:4px;">CYBER_SONIC 2024</div>
+                        <div style="font-size:10px; font-family:'JetBrains Mono',monospace; color:#8e9192;">ORDER ID: ${id}</div>
+                        <div style="font-size:10px; font-family:'JetBrains Mono',monospace; color:#8e9192;">PASS: ALL ACCESS (Price: ₹499)</div>
+                        <div style="font-size:10px; font-family:'JetBrains Mono',monospace; color:#8e9192;">DATE: NOV 24 - 2024 // 20:00 UTC</div>
+                    </div>
+                    <div style="text-align:center; font-family:'JetBrains Mono',monospace; font-size:9px; color:#8e9192;">
+                        Scan-able digital pass generated securely // JWT Secured
+                    </div>
+                </div>
+            `;
+            
+            EVNTR_AUTH.sendEmail(
+                email, 
+                `Your Digital Ticket: CYBER_SONIC 2024 (${id})`, 
+                `Hi ${fname}, your ticket ID ${id} is confirmed. View your tickets inside the app.`,
+                htmlEmail
+            );
+
+            // Go to Step 3
+            document.getElementById('confirm-order-id').innerText = id;
+            
+            // Wire View Ticket button
+            document.getElementById('confirm-view-ticket-btn').onclick = () => {
+                window.location.href = `../your_ticket/code.html?ticketId=${id}`;
+            };
+
+            goToStep(3);
+        }
+
+        function goToStep(stepNumber) {
+            // Hide all steps
+            document.querySelectorAll('.step-content').forEach(step => {
+                step.classList.remove('active');
+            });
+            
+            // Show target step
+            const targetStepId = stepNumber === 1 ? 'step-details' : stepNumber === 2 ? 'step-payment' : 'step-confirm';
+            document.getElementById(targetStepId).classList.add('active');
+
+            // Update Tab Indicators
+            updateTabs(stepNumber);
+
+            // Re-trigger scanning line for feedback
+            const scanner = document.querySelector('.scanning-line');
+            if (scanner) {
+                scanner.style.animation = 'none';
+                scanner.offsetHeight; // trigger reflow
+                scanner.style.animation = null;
+            }
+        }
+
+        function updateTabs(activeStep) {
+            const tabs = ['details', 'payment', 'confirm'];
+            tabs.forEach((tab, index) => {
+                const el = document.getElementById('tab-' + tab);
+                if (el) {
+                    if (index + 1 === activeStep) {
+                        el.classList.add('bg-primary', 'text-background');
+                        el.classList.remove('text-secondary');
+                    } else if (index + 1 < activeStep) {
+                        el.classList.remove('bg-primary', 'text-background');
+                        el.classList.add('text-primary'); // Previous steps remain active/highlighted
+                        el.innerHTML = '<span class="material-symbols-outlined text-sm align-middle">check</span> 0' + (index + 1) + ' ' + tab.toUpperCase();
+                    } else {
+                        el.classList.remove('bg-primary', 'text-background');
+                        el.classList.add('text-secondary');
+                    }
+                }
+            });
+        }
+    </script>
+</body></html>
